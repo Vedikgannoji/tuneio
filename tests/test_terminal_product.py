@@ -125,6 +125,16 @@ def test_theme_pixel_banner_and_ascii_fallback():
     assert len(lines) == 5 and all('#' in line and '\x1b[38;2;' in line for line in lines)
     assert 'tuneio' in palette.banner(30, 12)[0]
 
+    class UTF8(io.StringIO):
+        encoding = 'utf-8'
+    utf8_palette = Theme(UTF8())
+    utf8_palette.rich = True
+    utf8_lines = utf8_palette.banner(75, 25)
+    assert len(utf8_lines) == 5 and all('\x1b[38;2;' in line for line in utf8_lines)
+    joined = '\n'.join(utf8_lines)
+    assert '█' in joined and '▀' in joined and '▄' in joined
+    assert '█▀▀▀▀' in utf8_lines[3]
+
 
 def test_menu_guided_setup_and_policy_revision(tmp_path):
     (tmp_path/'openapi.json').write_text('{"openapi":"3.0.0","paths":{"/items":{"get":{}}}}')

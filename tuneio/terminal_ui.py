@@ -24,8 +24,16 @@ PALETTE = {
 }
 GRADIENT = ((234,207,255), (221,183,255), (201,153,252), (177,123,245), (151,100,226))
 PIXELS = {
-    't': (8, 8, 30, 8, 7), 'u': (0, 0, 17, 17, 15), 'n': (0, 0, 30, 17, 17),
-    'e': (0, 14, 31, 16, 14), 'i': (4, 0, 12, 4, 14), 'o': (0, 0, 14, 17, 14),
+    't': (31, 4, 4, 4, 4), 'u': (17, 17, 17, 17, 14), 'n': (17, 25, 21, 19, 17),
+    'e': (31, 16, 30, 16, 31), 'i': (14, 4, 4, 4, 14), 'o': (14, 17, 17, 17, 14),
+}
+HALF_PIXELS = {
+    't': (8, 8, 8, 30, 8, 8, 8, 8, 9, 6),
+    'u': (0, 0, 0, 17, 17, 17, 17, 17, 19, 13),
+    'n': (0, 0, 0, 22, 25, 17, 17, 17, 17, 17),
+    'e': (0, 0, 0, 14, 17, 17, 31, 16, 17, 14),
+    'i': (4, 4, 0, 12, 4, 4, 4, 4, 4, 14),
+    'o': (0, 0, 0, 14, 17, 17, 17, 17, 17, 14),
 }
 ACTIVE_SCREEN = ContextVar('active_terminal_screen', default=None)
 
@@ -201,6 +209,15 @@ class Theme:
     def banner(self, width, height):
         if not self.rich or width < 35 or height < 21:
             return [self.paint('title', clip('tuneio', width))]
+        if all(self.glyph(ch, '') == ch for ch in ('█', '▀', '▄')):
+            def cell(letter, row, column):
+                top = bool(HALF_PIXELS[letter][2 * row] & (1 << column))
+                bottom = bool(HALF_PIXELS[letter][2 * row + 1] & (1 << column))
+                return '█' if (top and bottom) else '▀' if top else '▄' if bottom else ' '
+            return [f'\x1b[38;2;{red};{green};{blue}m' +
+                    ' '.join(''.join(cell(letter, row, column) for column in range(4, -1, -1))
+                             for letter in 'tuneio') + '\x1b[0m'
+                    for row, (red, green, blue) in enumerate(GRADIENT)]
         pixel = self.glyph('█', '#')
         return [f'\x1b[38;2;{red};{green};{blue}m' +
                 ' '.join(''.join(pixel if PIXELS[letter][row] & (1 << column) else ' '
