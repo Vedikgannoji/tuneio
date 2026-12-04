@@ -237,9 +237,17 @@ def test_manual_modes_never_cache(config,monkeypatch,mode):
     async def scenario():
         for _ in range(8):assert (await request(app)).headers['x-autotuner-cache']=='BYPASS'
         assert not app.proxy.cache.entries and state['calls']==8
-        result=app.proxy.cache.explain('/items/1')['tuning']
-        assert result['candidate_enabled']==(mode=='recommend') and not result['enabled']
-        assert result['inputs']['origin_observations']==(8 if mode=='recommend' else 0)
+        cache = app.proxy.cache
+        result = cache.explain('/items/1')
+        assert not result['serving_enabled']
+        if mode == 'recommend':
+            tuning = result['tuning']
+            assert tuning['candidate_enabled'] and not tuning['enabled']
+            assert tuning['inputs']['origin_observations'] == 8
+        else:
+            assert result['tuning'] is None
+            assert not cache.controller.states
+            assert not cache.controller.history
         await app.proxy.close()
     asyncio.run(scenario())
 
