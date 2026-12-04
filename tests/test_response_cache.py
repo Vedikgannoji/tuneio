@@ -697,3 +697,16 @@ def test_uvicorn_proxy_configuration_adds_no_automatic_date_or_server():
         await server.on_tick(0)
         assert server.server_state.default_headers==[]
     asyncio.run(scenario())
+
+
+def test_disabled_policy_explanation_does_not_evaluate(config, monkeypatch):
+    config.mode = 'off'
+    config.cache.routes[0].policy = 'adaptive'
+    cache = ResponseCache(config)
+    evaluate = Mock(side_effect=AssertionError('disabled rule must not evaluate'))
+    monkeypatch.setattr(cache.controller, 'evaluate', evaluate)
+    result = cache.explain('/items/1')
+    assert result['effective_mode'] == 'off'
+    assert result['rule']['policy'] == 'adaptive'
+    assert result['tuning'] is None
+    assert not result['serving_enabled']

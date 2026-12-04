@@ -196,7 +196,7 @@ class ResponseCache:
         for name in ids:
             self.generations[name]+=1
             rule=next(r for r in self.config.cache.routes if r.id==name)
-            if rule.policy=="adaptive":self.controller.note_invalidation(rule)
+            if self.learning(rule):self.controller.note_invalidation(rule)
         for key,entry in list(self.entries.items()):
             if entry.rule in ids:self._remove(key,'invalidations')
 
@@ -278,11 +278,15 @@ class ResponseCache:
         previous=self.decisions.get(rule.id,dict(origin_samples=0))
         self.decisions[rule.id]=dict(outcome=outcome,reason=reason,origin_samples=previous['origin_samples']+int(origin))
 
+    def learning(self, rule):
+        return self.config.mode in ("adaptive", "recommend") and rule.policy == "adaptive"
+
     def explain(self,path,*,include_session_details=True):
         rule=self.rule(path)
-        result=dict(rule=rule.model_dump() if rule else None, effective_mode=effective_mode(self.config),
+        mode = effective_mode(self.config)
+        result=dict(rule=rule.model_dump() if rule else None, effective_mode=mode,
                     serving_enabled=bool(rule and self.serving(rule)),
-                    tuning=self.controller.evaluate(rule) if rule and rule.policy=='adaptive' else None,
+                    tuning=self.controller.evaluate(rule) if rule and self.learning(rule) else None,
                     ttl_strategy='bounded adaptive preference; origin freshness cap enforced' if rule and rule.policy=='adaptive' else 'fixed policy minimum; origin freshness cap enforced',
                     write_in_progress=bool(rule and self.writes[rule.id]),
                     last_decision=self.decisions.get(rule.id) if rule else None)
