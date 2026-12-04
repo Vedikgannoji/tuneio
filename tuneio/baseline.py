@@ -148,7 +148,7 @@ def capture(args, config, query):
         file.flush()
         try:
             if workload:
-                print(f'Baseline run {identifier}. Stop with Ctrl+C.', file=sys.stderr)
+                print(f'{(args.stage or "baseline").capitalize()} run {identifier}. Stop with Ctrl+C.', file=sys.stderr)
                 record['active_result'] = run_workload(query, workload, session, identifier)
             record.update(snapshots(query, session, identity, args.window))
             record['state'] = record.get('active_result', {}).get('state', 'completed')
