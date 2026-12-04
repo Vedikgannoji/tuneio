@@ -1,55 +1,41 @@
 # tuneio
 
-tuneio is a terminal-first tool for observing HTTP APIs and applying reviewed adaptive caching. Discover FastAPI candidates or import OpenAPI, capture a baseline, approve a cache policy, and compare it with a matched run. tuneio is distributed under the MIT license.
+Measure HTTP API performance from your terminal, then speed up eligible reads with adaptive caching. tuneio runs as a local proxy between your client and API so you can see request counts, latency, errors, and cache hits by endpoint.
 
 ## Install
 
-Use Python 3.11, 3.12 or 3.13. Choose an installer.
+Use Python 3.11, 3.12, or 3.13. Choose one installer.
 
 | Installer | Command |
 | --- | --- |
-| pip in an activated virtual environment | `python -m pip install tuneio` |
+| pip in a virtual environment | `python -m pip install tuneio` |
 | pipx | `pipx install tuneio` |
 | uv | `uv tool install tuneio` |
 
-Run `tuneio --version`, then start `tuneio` from your API project's directory. To install from a local wheel, substitute the wheel path for `tuneio`. From a source checkout, run `python -m pip install -e .`.
+Run `tuneio` from your API project's directory. Use the arrow keys or numbered shortcuts to select actions, **b** to go back, and **h** for help. For line prompts, run `tuneio menu --plain`.
 
-## Work in the terminal
+## Quick start
 
-The workspace has a purple pixel-art title, highlighted selections, and arrow-key and number navigation. Use **Enter** to open a selection, **b** to go back, **h** for help and **q** to quit. If your terminal needs line prompts, use `tuneio menu --plain`. The CLI uses your terminal's font. Cascadia Mono and JetBrains Mono render the block characters clearly.
+1. **Start your API** as you normally would. If you want to start with sample data, follow the [bundled demo walkthrough](docs/TERMINAL_GUIDE.md#run-the-demo-in-one-tuneio-window).
+2. **Set up the proxy.** In **Setup and configuration**, choose **Discover and set up this project** to scan a FastAPI project or import OpenAPI JSON. Select the operations you want to track, enter your API's base URL, and approve the observe configuration. Then choose **Start or restart workspace proxy**.
+3. **Send traffic through tuneio.** Use the proxy URL shown in the workspace, usually `http://127.0.0.1:8080`, as your client's base URL. For example, if you started the demo, open `http://127.0.0.1:8080/api/products`.
+4. **See what happened.** Open **Session and insights**, then **Endpoint metrics** or **Open live monitor**. Observe mode records requests with cache serving off.
 
-1. In **Setup and configuration**, discover operations and save a reviewed observe configuration. Start your API with its usual command, or choose **Start or stop demo API** for the bundled fixture. Choose **Start or restart workspace proxy** to connect it.
-2. In **Session and insights**, inspect traffic, save a baseline, or open the live monitor. Switch monitor views with **Tab** or arrow keys and use **/** to filter, **Space** to pause, **r** to refresh, and **i** to change the refresh interval.
-3. In **Cache and policies**, review a public GET rule and its dependent writes. Saving an approval selects the new config revision. Use **Start or restart workspace proxy** to apply it. The policy menu also provides pause, disable and rollback.
-4. In **Reports and history**, compare matched reads or export JSON. Scriptable commands expose the same actions.
+## Measure the effect of caching
 
-Guided setup, policy edits, and matched captures show a **Review** screen before any changes are applied. Confirm the preview to move to the progress and **Result** screens. A policy revision takes effect after a proxy restart.
+1. In **Session and insights**, use **Capture matched GET workload** and choose **Baseline**. This records a repeatable set of reads.
+2. In **Cache and policies**, approve adaptive caching for an eligible public GET. Review which writes should invalidate the stored response. Save the policy, then restart the workspace proxy to load it.
+3. Repeat the capture with **Optimized**. Use the same path, request counts, app version, and test data so the runs are comparable.
+4. In **Reports and history**, choose **Compare baseline and optimized captures** to see how latency and cache hits changed.
 
-### Clear tuneio data from a project
+The API's response headers must allow caching. tuneio bypasses requests with credentials and tracks eligible reads before deciding whether caching is worthwhile. You can explain a route's policy, pause serving while learning continues, disable caching and learning, or roll back a saved policy.
 
-In **Setup and configuration**, choose **x · Clear tuneio project data**. Review the file list before confirming. tuneio stops the proxy and demo started by that workspace, then removes recognized project-local configurations, policy revisions, JSON reports, and telemetry. Files outside the project and telemetry with SQLite sidecar files are skipped. To clear only cached responses, use **Cache and policies → Clear stored responses**.
+## Clear project data
 
-The [terminal guide](docs/TERMINAL_GUIDE.md) includes the complete disposable demo, matched capture walkthrough and command reference. For the original demo and optional browser interface, see the [demo guide](README_DEMO.md).
+In **Setup and configuration**, choose **Clear tuneio project data** with **x**. Review the list before confirming permanent removal of recognized local configs, policy revisions, reports, and telemetry. To empty just the response cache, use **Cache and policies → Clear stored responses**.
 
-## Supported deployment
+## Scope and help
 
-- A single-worker loopback HTTP/1.x proxy for finite requests. Point clients at the proxy to measure their traffic.
-- Adaptive response caching for reviewed public GETs. HTTP freshness, request variants, credential bypass, memory limits and declared write invalidation govern cache serving.
-- Static FastAPI discovery covers literal decorators on direct apps and simple factories. Use OpenAPI for assembled routers and dynamic routes, or configure operations manually.
-- Tuning uses measured origin latency and reuse to activate caching and adjust TTL. Admission and concurrency limits are configured. Concurrency findings are advisory.
-- Telemetry stays local in bounded SQLite storage. Keep the proxy on a trusted machine and avoid exposing its management interface to untrusted clients.
+tuneio is designed for a local, single-worker HTTP/1.x proxy. Telemetry is stored locally in bounded SQLite storage. See the [terminal guide](docs/TERMINAL_GUIDE.md) for the full demo, command reference, and troubleshooting.
 
-## Develop and qualify
-
-```
-python -m pip install -e ".[test,benchmark,release]"
-python -m pytest
-python -m tuneio.quality coverage.json
-python -m build
-python -m twine check dist/*
-python scripts/smoke_wheel.py dist
-```
-
-The optional browser UI checks use `node --test tests/workflow.test.cjs tests/product_ui.test.cjs`. The managed Windows sandbox can use `python scripts/test_socketless.py` for in-process tests. The installed-wheel journey and performance qualification require real loopback HTTP.
-
-See the [candidate checklist](docs/release/DEVELOPER_BETA.md), [contributing guide](CONTRIBUTING.md), [security policy](SECURITY.md), and [changelog](CHANGELOG.md).
+[Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
