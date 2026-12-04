@@ -96,12 +96,26 @@ class Table:
 class Panel:
     def __init__(self, title):
         self.title = title
+        self.phase = ''
         self.content = []
         self.details = []
         self.offset = 0
         self.show_details = False
         self._cache = None
         self._frame = None
+
+    def finish_phase(self, phase):
+        self.phase = phase
+        self.content.pop(0)
+        self._cache = None
+
+    def start_phase(self, phase):
+        self.phase = phase
+        self.content.clear()
+        self.details.clear()
+        self.offset = 0
+        self.show_details = False
+        self._cache = None
 
     def add(self, item, *, detail=False):
         (self.details if detail else self.content).append(item)
@@ -120,7 +134,8 @@ class Panel:
                         rendered.extend(('text', part) for part in wrapped(clip(line, 4096), width))
             self._cache = cache_key, rendered
         body = self._cache[1]
-        label = ' / DETAILS' if self.show_details else ''
+        phase = 'DETAILS' if self.show_details else self.phase
+        label = f' / {phase}' if phase else ''
         top = [('title', f'tuneio / {self.title}{label}'), ('border', '-'*width)]
         help_line = 'Up/Down scroll  PgUp/PgDn page'
         if prompt is None:
@@ -141,7 +156,9 @@ class Panel:
                       ('muted', help_line + '  Enter submit  Esc cancel')]
         page = max(0, height - len(top) - len(footer))
         self.offset = min(max(0, self.offset), max(0, len(body)-page))
-        rows = top + body[self.offset:self.offset+page] + footer
+        visible = body[self.offset:self.offset+page]
+        separator = [('border', '-' * width)] if prompt and page > len(visible) else []
+        rows = top + visible + separator + footer
         if len(footer) + len(top) > height:
             rows = rows[-height:]
         frame = []
