@@ -111,7 +111,7 @@ class ControlSession:
                             policy=self.proxy.cache.rule(item['operation'].split(' ',1)[1])
                             if policy is not None:
                                 item['response_cache_serving_enabled']=self.proxy.cache.serving(policy)
-                                if policy.policy=='adaptive':item['tuning']=self.proxy.cache.controller.evaluate(policy)
+                                if self.proxy.cache.learning(policy):item['tuning']=self.proxy.cache.controller.evaluate(policy)
                         return await json_response(send, 200, result)
                     result = self.proxy.metrics.snapshot(window)
                     result.update(schema_version=1, session_id=self.session_id,
