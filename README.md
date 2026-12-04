@@ -1,20 +1,18 @@
 # tuneio
 
-tuneio is a terminal-first tool for observing HTTP APIs and applying reviewed adaptive caching. Discover FastAPI candidates or import OpenAPI, capture a baseline, approve a cache policy, and compare it with a matched run. tuneio 2.1.0 is distributed under the MIT license.
+tuneio is a terminal-first tool for observing HTTP APIs and applying reviewed adaptive caching. Discover FastAPI candidates or import OpenAPI, capture a baseline, approve a cache policy, and compare it with a matched run. tuneio is distributed under the MIT license.
 
-## Install a local wheel
+## Install
 
-Use Python 3.11, 3.12 or 3.13 and a wheel from this project.
+Use Python 3.11, 3.12 or 3.13. Choose an installer.
 
 | Installer | Command |
 | --- | --- |
-| pip in an activated virtual environment | `python -m pip install PATH_TO_WHEEL` |
-| pipx | `pipx install PATH_TO_WHEEL` |
-| uv | `uv tool install PATH_TO_WHEEL` |
+| pip in an activated virtual environment | `python -m pip install tuneio` |
+| pipx | `pipx install tuneio` |
+| uv | `uv tool install tuneio` |
 
-Run `tuneio --version`, then start `tuneio` from your project. For a source checkout, install with `python -m pip install -e .`. Use the wheel's path until a registry release is verified and announced.
-
-After the release is published to PyPI, install `tuneio` with `python -m pip install tuneio`, `pipx install tuneio`, or `uv tool install tuneio`. All three install the `tuneio` command.
+Run `tuneio --version`, then start `tuneio` from your API project's directory. To install from a local wheel, substitute the wheel path for `tuneio`. From a source checkout, run `python -m pip install -e .`.
 
 ## Work in the terminal
 
@@ -24,6 +22,12 @@ The workspace has a purple pixel-art title, highlighted selections, and arrow-ke
 2. In **Session and insights**, inspect traffic, save a baseline, or open the live monitor. Switch monitor views with **Tab** or arrow keys and use **/** to filter, **Space** to pause, **r** to refresh, and **i** to change the refresh interval.
 3. In **Cache and policies**, review a public GET rule and its dependent writes. Saving an approval selects the new config revision. Use **Start or restart workspace proxy** to apply it. The policy menu also provides pause, disable and rollback.
 4. In **Reports and history**, compare matched reads or export JSON. Scriptable commands expose the same actions.
+
+Guided setup, policy edits, and matched captures show a **Review** screen before any changes are applied. Confirm the preview to move to the progress and **Result** screens. A policy revision takes effect after a proxy restart.
+
+### Clear tuneio data from a project
+
+In **Setup and configuration**, choose **x · Clear tuneio project data**. Review the file list before confirming. tuneio stops the proxy and demo started by that workspace, then removes recognized project-local configurations, policy revisions, JSON reports, and telemetry. Files outside the project and telemetry with SQLite sidecar files are skipped. To clear only cached responses, use **Cache and policies → Clear stored responses**.
 
 The [terminal guide](docs/TERMINAL_GUIDE.md) includes the complete disposable demo, matched capture walkthrough and command reference. For the original demo and optional browser interface, see the [demo guide](README_DEMO.md).
 

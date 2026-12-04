@@ -1,0 +1,10 @@
+[33m92e1ba1[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Prepare tuneio 2.1.2
+[33mc91ca48[m Test guided review and result screen transitions
+[33m22fa7e4[m Test cleanup confirmation and application file preservation
+[33m5fd54dc[m Separate guided workflow stages and add project cleanup
+[33ma32c781[m Add distinct phases to terminal panels
+[33m84f1a7d[m Show tuning as off in route policy reports
+[33m0c882c6[m Respect proxy mode when reporting tuning insights
+[33m1e28f3e[m Hide inactive tuning evaluations in the live monitor
+[33mfacb9dc[m Skip adaptive evaluation when learning is disabled
+[33m824e6c1[m Label optimized capture runs correctly
