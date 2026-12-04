@@ -41,6 +41,7 @@ GROUPS={
         Action('7','Discover and set up this project',('setup',),'review_config','setup'),
         Action('8','Stop workspace proxy',('serve',),'stop_owned_proxy','stop_proxy'),
         Action('9','Start or stop demo API',('demo',),'control_demo','demo'),
+        Action('x','Clear tuneio project data',(),'delete_project_data','cleanup'),
     )),
     '2':('Session and insights',(
         Action('1','Current session status',('status',),'query_proxy'),
@@ -167,7 +168,8 @@ class Workspace:
                 self.say('Choose a listed number.')
 
         selected = default
-        self.panel.offset = sys.maxsize
+        if not self.panel.phase:
+            self.panel.offset = sys.maxsize
         with self.keyboard.active():
             while True:
                 width, height = terminal_size()
@@ -285,6 +287,56 @@ class Workspace:
         else:
             self.say(f"Proxy running at {cfg['listen']}. Open Session and insights for live metrics.")
 
+    def clear_project_data(self):
+        from .project_cleanup import cleanup_files
+
+        files = cleanup_files(self.project, self.config)
+        if not files:
+            self.say('No tuneio project files found.')
+            return
+        json_snapshots = {}
+        for path in files:
+            if path.suffix.lower() == '.json':
+                status = path.stat()
+                json_snapshots[path] = (status.st_size, status.st_mtime_ns, status.st_ino)
+        self.say('Files to remove from this project')
+        self.render([str(path.relative_to(self.project)) for path in files])
+        if not self.confirm('Stop workspace services and permanently remove these files?'):
+            return
+        self.stop_service('proxy')
+        self.stop_service('demo')
+        remaining = set(cleanup_files(self.project, self.config))
+        removed = 0
+        for path in files:
+            if path not in remaining or path.resolve() != path:
+                self.say(f'Skipped changed file {display(path)}')
+                continue
+            if path.suffix.lower() != '.json' and any(
+                path.with_name(path.name + suffix).exists() for suffix in ('-wal', '-shm', '-journal')
+            ):
+                self.say(f'Skipped open telemetry storage {display(path)}')
+                continue
+            try:
+                if path in json_snapshots:
+                    status = path.stat()
+                    if (status.st_size, status.st_mtime_ns, status.st_ino) != json_snapshots[path]:
+                        self.say(f'Skipped changed file {display(path)}')
+                        continue
+                path.unlink()
+            except OSError:
+                self.say(f'Could not remove {display(path)}')
+            else:
+                removed += 1
+        storage = self.project / '.autotuner'
+        if storage.resolve() == storage:
+            try:
+                storage.rmdir()
+            except OSError:
+                pass
+        if not self.config.exists():
+            self.config = self.project / 'autotuner.json'
+        self.say(f'Removed {removed} of {len(files)} tuneio project files.')
+
     def toggle_demo(self):
         if self.demo is not None:
             if self.confirm('Stop the demo and discard its in-memory data?'):
@@ -322,10 +374,19 @@ class Workspace:
         preview = self.structured(args)
         if preview is None:
             return
+        if self.panel is not None:
+            self.panel.start_phase('Review')
         self.render(review_lines(preview))
         if not self.confirm('Apply this exact preview?'):
+            self.say('Preview canceled.')
             return
+        if self.panel is not None:
+            self.panel.start_phase('Running' if args[0] == 'baseline' else 'Saving')
+            self.say('Sending the reviewed GET workload. Ctrl+C requests a stop.' if args[0] == 'baseline'
+                     else 'Saving the reviewed configuration.')
         code, saved = self.run_json([*args, '--apply', preview['review_token']])
+        if self.panel is not None:
+            self.panel.finish_phase('Result')
         if saved and args[0] == 'baseline':
             self.show_capture(saved)
         if code == 0:
@@ -431,6 +492,9 @@ class Workspace:
             path = self.ask('Saved report path (b cancels): ')
             if path and path.lower() != 'b':
                 self.open_capture(selected_path(path, self.project))
+            return
+        if action.prompt == 'cleanup':
+            self.clear_project_data()
             return
         if action.prompt == 'demo':
             self.toggle_demo()
