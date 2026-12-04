@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.2
+
+- Show separate review, progress and result screens for guided setup, policies and matched captures.
+- Add confirmed cleanup of recognized project-local tuneio files.
+- Label optimized workload runs correctly and show adaptive tuning as off when disabled.
+
 ## 2.1.0 - Stable package version
 
 - Publish tuneio under the MIT license using a stable version identifier.
