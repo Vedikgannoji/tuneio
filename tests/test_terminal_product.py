@@ -432,3 +432,30 @@ def test_workspace_proxy_binds_selected_listener(tmp_path, monkeypatch):
     server = inspect.call_args.args[0]
     assert (server.host, server.port) == ('::1',8092)
     assert server.app.config.listen == '[::1]:8092'
+
+
+def test_review_replaces_prompt_history_with_clean_result(tmp_path, monkeypatch):
+    from tuneio.terminal_ui import Panel
+
+    workspace = terminal.Workspace(tmp_path, tmp_path/'config.json', Mock(), io.StringIO(), io.StringIO())
+    workspace.panel = Panel('Discover and set up this project')
+    workspace.panel.add('Earlier input')
+    target = tmp_path/'reviewed.json'
+    monkeypatch.setattr(workspace, 'structured', lambda args: {'output': str(target), 'review_token': 'exact'})
+
+    def confirm(prompt):
+        assert workspace.panel.phase == 'Review'
+        assert workspace.panel.content == [f'Save to  {target}']
+        return True
+
+    def run(args):
+        assert workspace.panel.phase == 'Saving'
+        assert args[-2:] == ['--apply', 'exact']
+        return 0, {'written': True}
+
+    monkeypatch.setattr(workspace, 'confirm', confirm)
+    monkeypatch.setattr(workspace, 'run_json', run)
+    workspace.review(['setup'], pick_config=True)
+    assert workspace.panel.phase == 'Result'
+    assert workspace.config == target
+    assert all('Earlier input' not in line and 'Saving the reviewed' not in line for line in workspace.panel.content)
