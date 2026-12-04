@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.4
+
+- Use an absolute URL for the Tuneio wordmark so it loads in the PyPI project description.
+
 ## 2.1.3
 
 - Show separate review, progress and result screens for guided setup, policies and matched captures.
