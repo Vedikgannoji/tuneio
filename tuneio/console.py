@@ -61,7 +61,7 @@ class Console:
         cache = self.proxy.cache
         policies = []
         for rule in self.proxy.config.cache.routes:
-            tuning = cache.controller.evaluate(rule) if rule.policy == 'adaptive' else None
+            tuning = cache.controller.evaluate(rule) if cache.learning(rule) else None
             state = 'serving' if cache.serving(rule) else 'bypass'
             detail = (f"{tuning['reason']} · {tuning['inputs']['successful_samples']} samples · TTL {tuning['ttl_seconds']:g}s"
                       if tuning else rule.policy)
