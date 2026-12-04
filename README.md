@@ -1,5 +1,7 @@
 # tuneio
 
+![Tuneio pixel wordmark](docs/tuneio-logo.svg)
+
 Measure HTTP API performance from your terminal, then speed up eligible reads with adaptive caching. tuneio runs as a local proxy between your client and API so you can see request counts, latency, errors, and cache hits by endpoint.
 
 ## Install
