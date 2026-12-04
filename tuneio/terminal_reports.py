@@ -245,7 +245,9 @@ def summary(command, data):
             if data.get('last_decision'):
                 decision = data['last_decision']
                 yield f"Last decision  {decision['outcome']} | {words(decision['reason'])}"
-            if data.get('tuning'):
+            if data['effective_mode'] == 'off':
+                yield 'Tuning  off'
+            elif data.get('tuning'):
                 yield f"Tuning  {words(data['tuning'].get('reason'))}"
     elif command == 'optimize':
         policy = data['policy']
