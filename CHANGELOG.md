@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.2
+## 2.1.3
 
 - Show separate review, progress and result screens for guided setup, policies and matched captures.
 - Add confirmed cleanup of recognized project-local tuneio files.
